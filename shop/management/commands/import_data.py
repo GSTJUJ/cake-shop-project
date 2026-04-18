@@ -80,9 +80,9 @@ class Command(BaseCommand):
         ws = wb.active
 
         role_map = {
-            'Администратор': User.ROLE_ADMIN,
-            'Менеджер': User.ROLE_MANAGER,
-            'Авторизированный клиент': User.ROLE_CLIENT,
+            'Администратор': User.SUPERUSER_LEVEL,
+            'Менеджер': User.STAFF_LEVEL,
+            'Авторизированный клиент': User.CLIENT_LEVEL,
         }
 
         created = 0
@@ -90,16 +90,16 @@ class Command(BaseCommand):
             if not row[0]:
                 continue
             role_ru, full_name, email, password = row
-            role = role_map.get(str(role_ru).strip(), User.ROLE_CLIENT)
+            role = role_map.get(str(role_ru).strip(), User.CLIENT_LEVEL)
 
             if not User.objects.filter(email=str(email).strip()).exists():
                 user = User.objects.create_user(
                     email=str(email).strip(),
                     password=str(password).strip(),
                     full_name=str(full_name).strip(),
-                    role=role,
-                    is_staff=(role == User.ROLE_ADMIN),
-                    is_superuser=(role == User.ROLE_ADMIN),
+                    access_type=role,
+                    is_staff=(role == User.SUPERUSER_LEVEL),
+                    is_superuser=(role == User.SUPERUSER_LEVEL),
                 )
                 created += 1
         self.stdout.write(f'  Пользователи: создано {created}')
@@ -128,7 +128,7 @@ class Command(BaseCommand):
                 delivery_point = delivery_points[0]
 
             customer = User.objects.filter(
-                full_name=str(customer_name).strip(), role=User.ROLE_CLIENT
+                full_name=str(customer_name).strip(), access_type=User.CLIENT_LEVEL
             ).first()
 
             if hasattr(order_date, 'date'):
