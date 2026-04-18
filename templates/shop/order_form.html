@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }} | Сладкий рай{% endblock %}
+
+{% block content %}
+<nav class="nav-breadcrumb">
+    <ol class="breadcrumb-list">
+        <li><a href="{% url 'orders' %}">Список заказов</a></li>
+        <li class="separator">/</li>
+        <li class="active">{{ page_title }}</li>
+    </ol>
+</nav>
+
+<section class="editor-container">
+    <header class="editor-header">
+        <h1 class="header-text">{{ page_title }}</h1>
+    </header>
+
+    <form method="post" id="order-modification-form">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+            <div class="banner banner-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <!-- Основная информация -->
+        <fieldset class="card-panel">
+            <legend class="panel-caption">Основная информация</legend>
+            <div class="grid-layout">
+                {% for field in form %}
+                    <div class="input-wrapper">
+                        <label for="{{ field.id_for_label }}" class="input-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <p class="input-hint error-text">{{ field.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </fieldset>
+
+        <!-- Позиции заказа -->
+        <fieldset class="card-panel">
+            <legend class="panel-caption">Список товаров</legend>
+            {{ formset.management_form }}
+            <div id="dynamic-items-list">
+                {% for item_form in formset %}
+                    <div class="formset-entry {% if item_form.DELETE.value %}is-removed{% endif %}">
+                        <div class="input-wrapper">
+                            <label class="input-label">Наименование</label>
+                            {{ item_form.product }}
+                        </div>
+                        <div class="input-wrapper">
+                            <label class="input-label">Кол-во</label>
+                            {{ item_form.quantity }}
+                        </div>
+                        {% if formset.can_delete %}
+                            <div class="input-wrapper check-group">
+                                <label class="checkbox-ui">
+                                    {{ item_form.DELETE }} <span>Удалить</span>
+                                </label>
+                            </div>
+                        {% endif %}
+                        {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <div class="panel-footer">
+                <button type="button" class="btn-secondary" id="append-row-btn">
+                    <span class="icon">+</span> Добавить товар
+                </button>
+            </div>
+        </fieldset>
+
+        <div class="sticky-footer">
+            <button type="submit" class="btn-save">Зафиксировать изменения</button>
+            <a href="{% url 'orders' %}" class="btn-cancel">Вернуться назад</a>
+        </div>
+    </form>
+</section>
+
+<script>
+document.getElementById('append-row-btn').addEventListener('click', function() {
+    const list = document.getElementById('dynamic-items-list');
+    const totalInput = document.getElementById('id_items-TOTAL_FORMS');
+    const currentCount = parseInt(totalInput.value);
+    
+    // Клонируем последнюю строку
+    const rows = list.getElementsByClassName('formset-entry');
+    const template = rows[0].cloneNode(true);
+    
+    // Очищаем и обновляем индексы
+    template.innerHTML = template.innerHTML.replace(/items-\d+-/g, `items-${currentCount}-`);
+    template.querySelectorAll('input, select').forEach(input => {
+        if (input.type !== 'hidden') input.value = '';
+        if (input.type === 'checkbox') input.checked = false;
+    });
+    
+    list.appendChild(template);
+    totalInput.value = currentCount + 1;
+});
+</script>
+{% endblock %}

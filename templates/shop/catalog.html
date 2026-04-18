@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Ассортимент сладостей | Сладкий рай{% endblock %}
+
+{% block content %}
+<header class="catalog-header">
+    <h1 class="catalog-title">Наши десерты</h1>
+    {% if user.is_authenticated and user.has_admin_access %}
+        <a href="{% url 'product_create' %}" class="btn-add-item">Добавить позицию</a>
+    {% endif %}
+</header>
+
+{% if is_auth %}
+<section class="filter-sidebar">
+    <form method="get" class="filter-form">
+        <div class="filter-main-row">
+            <div class="field-wrap search-bar">
+                <input type="text" name="search" value="{{ search }}" placeholder="Что ищем?" class="control-input">
+            </div>
+            <div class="field-wrap">
+                <select name="category" class="control-select">
+                    <option value="">Все категории</option>
+                    {% for cat in categories %}
+                        <option value="{{ cat }}" {% if cat == category %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field-wrap">
+                <select name="cake_type" class="control-select">
+                    <option value="">Любой тип</option>
+                    {% for t in cake_types %}
+                        <option value="{{ t }}" {% if t == cake_type %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field-wrap">
+                <select name="bakery" class="control-select">
+                    <option value="">Все кондитерские</option>
+                    {% for b in bakeries %}
+                        <option value="{{ b }}" {% if b == bakery %}selected{% endif %}>{{ b }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="filter-sub-row">
+            <div class="field-wrap price-inputs">
+                <input type="number" name="price_min" value="{{ price_min }}" placeholder="От" class="control-input mini">
+                <input type="number" name="price_max" value="{{ price_max }}" placeholder="До" class="control-input mini">
+            </div>
+            <div class="field-wrap">
+                <select name="sort" class="control-select">
+                    <option value="">По умолчанию</option>
+                    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Сначала дешевле</option>
+                    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Сначала дороже</option>
+                    <option value="name_asc" {% if sort == 'name_asc' %}selected{% endif %}>Имя (А-Я)</option>
+                    <option value="discount_desc" {% if sort == 'discount_desc' %}selected{% endif %}>Выгодные скидки</option>
+                </select>
+            </div>
+            <div class="filter-btns">
+                <button type="submit" class="btn-submit">Фильтровать</button>
+                <a href="{% url 'catalog' %}" class="btn-clear">Сброс</a>
+            </div>
+        </div>
+    </form>
+</section>
+{% else %}
+<div class="promo-banner">
+    <div class="promo-text">
+        Хотите воспользоваться фильтрами? <a href="{% url 'login' %}">Войдите</a> или <a href="{% url 'register' %}">заведите аккаунт</a>.
+    </div>
+</div>
+{% endif %}
+
+<div class="goods-grid">
+    {% for product in products %}
+    <article class="goods-item">
+        <a href="{% url 'product_detail' product.pk %}" class="goods-link">
+            <figure class="goods-preview">
+                {% if product.photo %}
+                    <img src="{{ product.photo.url }}" alt="{{ product.name }}" class="goods-img">
+                {% else %}
+                    <div class="goods-img-empty">Нет фото</div>
+                {% endif %}
+                
+                {% if product.discount %}
+                    <div class="discount-label">-{{ product.discount }}%</div>
+                {% endif %}
+            </figure>
+
+            <div class="goods-content">
+                <header class="goods-header">
+                    <small class="goods-tag">{{ product.category }}</small>
+                    <h3 class="goods-name">{{ product.name }}</h3>
+                </header>
+
+                <div class="goods-specs">
+                    <p><strong>Мастерская:</strong> {{ product.bakery }}</p>
+                    <p><strong>Основа:</strong> {{ product.cake_type }}</p>
+                    <p><strong>Наличие:</strong> 
+                        <span class="stock-info {% if not product.stock %}empty{% endif %}">
+                            {{ product.stock|default:"Под заказ" }}{% if product.stock %} шт.{% endif %}
+                        </span>
+                    </p>
+                </div>
+
+                <div class="goods-pricing">
+                    {% if product.discount %}
+                        <span class="old-price">{{ product.price|floatformat:0 }} ₽</span>
+                        <span class="current-price special">{{ product.discounted_price|floatformat:0 }} ₽</span>
+                    {% else %}
+                        <span class="current-price">{{ product.price|floatformat:0 }} ₽</span>
+                    {% endif %}
+                    <span class="unit-text">/ {{ product.unit }}</span>
+                </div>
+            </div>
+        </a>
+
+        {% if user.is_authenticated and user.has_admin_access %}
+        <footer class="goods-admin-panel">
+            <a href="{% url 'product_edit' product.pk %}" class="admin-btn edit">Редактировать</a>
+            <a href="{% url 'product_delete' product.pk %}" class="admin-btn delete">Удалить</a>
+        </footer>
+        {% endif %}
+    </article>
+    {% empty %}
+    <div class="not-found">
+        <h3>К сожалению, ничего не нашлось</h3>
+        <p>Попробуйте смягчить условия поиска.</p>
+    </div>
+    {% endfor %}
+</div>
+
+{% if products.has_other_pages %}
+<nav class="pagination-footer">
+    <div class="page-switcher">
+        {% if products.has_previous %}
+            <a href="?page={{ products.previous_page_number }}{% if search %}&search={{ search }}{% endif %}" class="step-btn">&lsaquo; Назад</a>
+        {% endif %}
+        
+        <span class="page-count">Лист {{ products.number }} из {{ products.paginator.num_pages }}</span>
+        
+        {% if products.has_next %}
+            <a href="?page={{ products.next_page_number }}{% if search %}&search={{ search }}{% endif %}" class="step-btn">Вперед &rsaquo;</a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}
+{% endblock %}

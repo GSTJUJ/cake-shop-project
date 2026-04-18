@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Авторизация | Сладкий рай{% endblock %}
+
+{% block content %}
+<section class="login-container">
+    <div class="login-box">
+        <header class="login-header">
+            <h1 class="login-title">Личный кабинет</h1>
+            <p class="login-subtitle">Введите свои данные для доступа к заказам</p>
+        </header>
+
+        <form method="post" class="login-form-body">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="banner banner-error">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+
+            <div class="input-row">
+                <label for="{{ form.user_email.id_for_label }}" class="input-label">
+                    {{ form.user_email.label }}
+                </label>
+                <div class="input-field-wrapper">
+                    {{ form.user_email }}
+                </div>
+                {% if form.user_email.errors %}
+                    <span class="error-hint">{{ form.user_email.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="input-row">
+                <label for="{{ form.user_pass.id_for_label }}" class="input-label">
+                    {{ form.user_pass.label }}
+                </label>
+                <div class="input-field-wrapper">
+                    {{ form.user_pass }}
+                </div>
+                {% if form.user_pass.errors %}
+                    <span class="error-hint">{{ form.user_pass.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="login-actions">
+                <button type="submit" class="btn-submit-login">Авторизоваться</button>
+            </div>
+        </form>
+
+        <footer class="login-footer">
+            <div class="helper-text">
+                Впервые у нас? <a href="{% url 'register' %}" class="accent-text">Создать профиль</a>
+            </div>
+            <div class="helper-text">
+                <a href="{% url 'catalog' %}" class="back-link">&larr; Вернуться в каталог</a>
+            </div>
+        </footer>
+    </div>
+</section>
+            {% if form.non_field_errors %}
+                <div class="banner banner-error">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+
+            <div class="input-row">
+                <label for="{{ form.user_email.id_for_label }}" class="input-label">
+                    {{ form.user_email.label }}
+                </label>
+                <div class="input-field-wrapper">
+                    {{ form.user_email }}
+                </div>
+                {% if form.user_email.errors %}
+                    <span class="error-hint">{{ form.user_email.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="input-row">
+                <label for="{{ form.user_pass.id_for_label }}" class="input-label">
+                    {{ form.user_pass.label }}
+                </label>
+                <div class="input-field-wrapper">
+                    {{ form.user_pass }}
+                </div>
+                {% if form.user_pass.errors %}
+                    <span class="error-hint">{{ form.user_pass.errors.0 }}</span>
+                {% endif %}
+            </div>
+
+            <div class="login-actions">
+                <button type="submit" class="btn-submit-login">Авторизоваться</button>
+            </div>
+        </form>
+
+        <footer class="login-footer">
+            <div class="helper-text">
+                Впервые у нас? <a href="{% url 'register' %}" class="accent-text">Создать профиль</a>
+            </div>
+            <div class="helper-text">
+                <a href="{% url 'catalog' %}" class="back-link">&larr; Вернуться в каталог</a>
+            </div>
+        </footer>
+    </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Создание профиля | Сладкий рай{% endblock %}
+
+{% block content %}
+<section class="registration-area">
+    <div class="registration-card">
+        <header class="card-header">
+            <h1 class="card-title">Регистрация клиента</h1>
+            <p class="card-desc">Присоединяйтесь к нам, чтобы оформлять заказы</p>
+        </header>
+
+        <form method="post" class="registration-form">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="banner banner-warning">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+
+            <div class="fields-grid">
+                {% for field in form %}
+                    <div class="field-container">
+                        <label for="{{ field.id_for_label }}" class="field-label">
+                            {{ field.label }}
+                        </label>
+                        <div class="field-control">
+                            {{ field }}
+                        </div>
+                        {% if field.errors %}
+                            <p class="field-error-msg">{{ field.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-submit-area">
+                <button type="submit" class="btn-register-action">Создать учетную запись</button>
+            </div>
+        </form>
+
+        <footer class="card-footer">
+            <p class="footer-note">
+                Уже зарегистрированы? <a href="{% url 'login' %}" class="footer-link">Пройти авторизацию</a>
+            </p>
+        </footer>
+    </div>
+</section>
+{% endblock %}

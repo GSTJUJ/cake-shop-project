@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Кондитерская «Сладкий рай»{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+</head>
+<body class="page-body">
+    <header class="navbar">
+        <div class="container navbar-content">
+            <a href="{% url 'catalog' %}" class="brand-box">
+                <img src="{% static 'images/logo.png' %}" alt="Логотип" class="brand-logo">
+                <div class="brand-name">Сладкий рай</div>
+            </a>
+
+            <nav class="navigation">
+                <ul class="nav-list">
+                    <li>
+                        <a href="{% url 'catalog' %}" class="nav-item {% if request.path == '/' %}active{% endif %}">Магазин</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                        <li>
+                            <a href="{% url 'orders' %}" class="nav-item {% if 'order' in request.path %}active{% endif %}">Мои заказы</a>
+                        </li>
+                        {% if user.is_admin %}
+                        <li>
+                            <a href="{% url 'users' %}" class="nav-item {% if 'user' in request.path %}active{% endif %}">Управление</a>
+                        </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+            </nav>
+
+            <div class="user-actions">
+                {% if user.is_authenticated %}
+                    <div class="profile-info">
+                        <strong class="account-name">{{ user.full_name }}</strong>
+                        <small class="account-status">
+                            ({{ user.get_access_type_display|default:"Пользователь" }})
+                        </small>
+                    </div>
+                    <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-logout">Выход</button>
+                    </form>
+                {% else %}
+                    <div class="auth-buttons">
+                        <a href="{% url 'login' %}" class="link-login">Вход</a>
+                        <a href="{% url 'register' %}" class="btn-signup">Создать аккаунт</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <section class="main-content">
+        {% if messages %}
+            <aside class="notifications">
+                {% for message in messages %}
+                    <div class="toast toast-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </aside>
+        {% endif %}
+
+        <article class="content-wrapper">
+            {% block content %}{% endblock %}
+        </article>
+    </section>
+
+    <footer class="page-footer">
+        <div class="container footer-content">
+            <span>&copy; {% now "Y" %} «Сладкий рай». Все права защищены.</span>
+        </div>
+    </footer>
+</body>
+</html>
